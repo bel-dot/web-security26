@@ -1,0 +1,114 @@
+### ANNOTATIONS
+@baseUrl = http://localhost:8080/api/v1/games
+
+### 1. Public/Unrestricted Endpoint - No Auth (Expected: 200 OK or 401 depending on SecurityFilterChain)
+GET {{baseUrl}}/hello
+Accept: text/plain
+
+### 2. Get All Games - USER Role (Expected: 200 OK - hasAnyRole('ADMIN', 'USER'))
+GET {{baseUrl}}
+Authorization: Basic user user
+Accept: application/json
+
+### 3. Get All Games - ADMIN Role (Expected: 200 OK - hasAnyRole('ADMIN', 'USER'))
+GET {{baseUrl}}
+Authorization: Basic admin Co0l@dmin1337
+Accept: application/json
+
+### 4. Get All Games - SUPERADMIN Role (Expected: 200 OK - superadmin has SUPERADMIN, ADMIN, USER)
+GET {{baseUrl}}
+Authorization: Basic superadmin superadmin
+Accept: application/json
+
+### 5. Get Game By ID - USER Role (Expected: 200 OK - hasAnyRole('ADMIN', 'USER'))
+GET {{baseUrl}}/1
+Authorization: Basic user user
+Accept: application/json
+
+### 6. Get Game By ID - Unauthenticated (Expected: 401 Unauthorized)
+GET {{baseUrl}}/2
+Accept: application/json
+
+### 7. Create Game - USER Role (Expected: 403 Forbidden - requires ADMIN or SUPERADMIN)
+POST {{baseUrl}}
+Authorization: Basic user user
+Content-Type: application/json
+
+{
+  "title": "Grand Theft Auto 6",
+  "description": "Brand new title in the extremely popular series and the contender for Game of the Year",
+  "genre": "Action",
+  "releaseYear": 2026
+}
+
+### 8. Create Game - ADMIN Role (Expected: 200 OK - hasAnyRole('ADMIN', 'SUPERADMIN'))
+POST {{baseUrl}}
+Authorization: Basic admin Co0l@dmin1337
+Content-Type: application/json
+
+{
+  "id": "4",
+  "title": "Cyberpunk 2077",
+  "description": "A CD Projekt Red game, released in 2020 and gaining controversy on its release",
+  "genre": "Action RPG"
+}
+
+### 9. Update Game - SUPERADMIN Role (Expected: 200 OK - hasAnyRole('ADMIN', 'SUPERADMIN'))
+PUT {{baseUrl}}
+Authorization: Basic superadmin superadmin
+Content-Type: application/json
+
+{
+  "id": "4",
+  "title": "Cyberpunk 2077: Phantom Liberty",
+  "description": "The DLC to CD Projekt Red game, expanding the lore of the original",
+  "genre": "Action RPG"
+}
+
+### 10. Update Game - USER Role (Expected: 403 Forbidden - requires ADMIN or SUPERADMIN)
+PUT {{baseUrl}}
+Authorization: Basic user user
+Content-Type: application/json
+
+{
+  "id": "4",
+  "title": "Unauthorized Update",
+  "genre": "RPG",
+  "releaseYear": 2024
+}
+
+### 11. Delete Game - ADMIN Role (Expected: 403 Forbidden - requires SUPERADMIN only)
+DELETE {{baseUrl}}/4
+Authorization: Basic admin Co0l@dmin1337
+
+### 12. Delete Game - SUPERADMIN Role (Expected: 200 OK - hasRole('SUPERADMIN'))
+DELETE {{baseUrl}}/4
+Authorization: Basic superadmin superadmin
+
+### 13. Hello Admin Endpoint - ADMIN Role (Expected: 200 OK - hasRole('ADMIN'))
+GET {{baseUrl}}/hello/admin
+Authorization: Basic admin Co0l@dmin1337
+
+### 14. Hello Admin Endpoint - USER Role (Expected: 403 Forbidden - requires ADMIN)
+GET {{baseUrl}}/hello/admin
+Authorization: Basic user user
+
+### 15. Hello User Endpoint - USER Role (Expected: 200 OK - hasRole('USER'))
+GET {{baseUrl}}/hello/user
+Authorization: Basic user user
+
+### 16. Hello User Endpoint - SUPERADMIN Role (Expected: 200 OK - superadmin also holds USER role)
+GET {{baseUrl}}/hello/user
+Authorization: Basic superadmin superadmin
+
+### 17. Hello User Endpoint - ADMIN Role (Expected: 403 Forbidden - admin only holds ADMIN role)
+GET {{baseUrl}}/hello/user
+Authorization: Basic admin Co0l@dmin1337
+
+### 18. Hello Human Endpoint - ADMIN Role (Expected: 200 OK - hasAnyRole('ADMIN', 'USER'))
+GET {{baseUrl}}/hello/human
+Authorization: Basic admin Co0l@dmin1337
+
+### 19. Hello Human Endpoint - USER Role (Expected: 200 OK - hasAnyRole('ADMIN', 'USER'))
+GET {{baseUrl}}/hello/human
+Authorization: Basic user user
