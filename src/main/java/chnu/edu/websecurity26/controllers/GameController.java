@@ -2,6 +2,7 @@ package chnu.edu.websecurity26.controllers;
 
 import chnu.edu.websecurity26.models.Game;
 import chnu.edu.websecurity26.services.GameService;
+import jakarta.annotation.security.PermitAll;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -60,6 +61,8 @@ public class GameController {
         return "Hello, human.";
     }
 
+    // The annotation below won't work while anyRequest.authorized() is active in SecurityFilterChain.
+    @PreAuthorize("permitAll()")
     @GetMapping("/hello")
     public String helloUnknown() {
         return "Hello, wait, do I know you?";
