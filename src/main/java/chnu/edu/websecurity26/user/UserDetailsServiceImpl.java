@@ -33,6 +33,32 @@ public class UserDetailsServiceImpl implements UserDetailsService {
                 .roles(List.of(Role.ADMIN))
                 .build();
         repository.save(user);
+
+        User user2 = User.builder()
+                .id("2")
+                .firstName("John")
+                .lastName("Smith")
+                .username("Intern")
+                .email("arc666@mail.com")
+                .password(passwordEncoder.encode("123"))
+                .enabled(true)
+                .accountLocked(false)
+                .roles(List.of(Role.USER))
+                .build();
+        repository.save(user2);
+
+        User bob = User.builder()
+                .id("3")
+                .firstName("Robert")
+                .lastName("Reynolds")
+                .username("bob")
+                .email("sentry@mail.com")
+                .password(passwordEncoder.encode("Th3V01d"))
+                .enabled(true)
+                .accountLocked(false)
+                .roles(List.of(Role.ADMIN, Role.SUPERADMIN, Role.USER))
+                .build();
+        repository.save(bob);
     }
 
     @Override
